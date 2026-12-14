@@ -1,0 +1,11 @@
+trial,goal,reached,time_s,collision
+1,dropoff,True,29.1,False
+2,charging,True,53.1,False
+3,home,True,16.6,False
+4,loading,True,42.3,False
+5,dropoff,True,28.6,False
+6,charging,True,52.6,False
+7,home,True,16.1,False
+8,loading,True,41.6,False
+9,dropoff,True,28.2,False
+10,charging,True,51.9,False

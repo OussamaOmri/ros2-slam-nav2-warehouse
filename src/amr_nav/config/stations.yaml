@@ -1,0 +1,6 @@
+# Named stations in the map frame (map origin = robot spawn point, world x=-8, y=0).
+# Each station is the centre of its coloured floor zone; yaw in radians.
+home:     {x: 0.0,  y: 0.0,  yaw: 0.0}
+charging: {x: -0.5, y: 5.5,  yaw: 3.14}
+loading:  {x: 16.5, y: 5.5,  yaw: 0.0}
+dropoff:  {x: 16.5, y: -5.5, yaw: 0.0}
