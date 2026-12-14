@@ -72,3 +72,11 @@
 - PC load: peak load 5.1 on 12 threads, ≥ 3.5 GB free in WSL, GPU ≤ 49 °C.
 - Outputs: `docs/sprint4_trials.csv`, `docs/sprint4_trials_paths.csv`, `docs/sprint4_paths.png`,
   `docs/sprint4_avoidance.gif` (trial 1).
+
+## Sprint 5: package (local only, nothing pushed)
+- New: README (results table, architecture diagram, how to run, limits), MIT `LICENSE`, `.gitignore`,
+  `.gitattributes` (LF line endings), local git repo on branch `main`, tag `v0.1.0`.
+- Fresh-clone test in a separate workspace (`/tmp/fresh_ws`): clone → `colcon build` (3 packages, 5.9 s) →
+  `navigation.launch.py` → 7/7 key topics up → `go_to.py dropoff` reached in 40.4 s.
+- Not done (needs you): review the repo, create the private GitHub repo and push, add GitHub topics,
+  record a screen video of the demo, then decide when it goes public.
