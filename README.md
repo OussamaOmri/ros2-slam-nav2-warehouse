@@ -17,6 +17,7 @@ Stack: Ubuntu 24.04 (WSL2) · ROS 2 Jazzy · Gazebo Harmonic (gz-sim 8) · slam_
 | 3 obstacles added after mapping, 10 goals | **10/10 reached, 0 collisions**, 5 direct encounters |
 | Stop accuracy vs Gazebo ground truth, 10 goals | position error mean 14.4 cm, max 19.9 cm; heading 12.3° mean (Nav2 default tolerance 14.3°) |
 | Goals set by clicking in RViz (Nav2 Goal tool) | 4/4 reached, recorded in the demo video |
+| C++ mission node, 4-station mission | 4/4 reached; cancel and replace mid-mission work; gtest 3/3 |
 
 Collisions are counted by a contact sensor on the chassis, not by eye. Details and every fix along the way are in
 [docs/SPRINT_LOG.md](docs/SPRINT_LOG.md).
@@ -42,6 +43,7 @@ flowchart LR
   MAP --> NAV[Nav2: map_server, AMCL,<br/>NavFn planner, MPPI controller]
   NAV -->|/cmd_vel| B
   CLI[go_to.py station] -->|NavigateToPose| NAV
+  MX[mission_executor C++<br/>/mission → /mission_status] -->|NavigateToPose| NAV
 ```
 
 TF tree: `map → odom → base_footprint → base_link → {lidar_link, imu_link, wheels}`.
@@ -53,7 +55,7 @@ TF tree: `map → odom → base_footprint → base_link → {lidar_link, imu_lin
 |---|---|
 | `amr_description` | `urdf/amr.urdf.xacro`: 600×400×200 mm box chassis, 2 drive wheels (r = 80 mm, track 460 mm), 2 casters, 360-ray LiDAR (12 m, 10 Hz), IMU, chassis contact sensor. RViz config. |
 | `amr_sim` | `worlds/warehouse.sdf` (20×14 m, 4 shelf rows with 2 m aisles, 2 pillars, 3 station zones), bridge config, `sim.launch.py`. |
-| `amr_nav` | slam_toolbox and Nav2 parameters, saved map, `stations.yaml`, `mapping.launch.py`, `navigation.launch.py`, scripts `drive_route.py`, `go_to.py`, `run_trials.py` (logs ground-truth error), `rviz/nav.rviz`. |
+| `amr_nav` | slam_toolbox and Nav2 parameters, saved map, `stations.yaml`, `mapping.launch.py`, `navigation.launch.py`, scripts `drive_route.py`, `go_to.py`, `run_trials.py` (logs ground-truth error), `rviz/nav.rviz`, C++ node `mission_executor` (station list → Nav2 goals, retry once, cancel/replace) with a gtest. |
 | `tools/` | `record_map_gif.py` (map GIF), `map_check.py` (map vs world accuracy), `plot_paths.py` (trial paths on the map). |
 
 ## How to run
@@ -73,6 +75,12 @@ ros2 run nav2_map_server map_saver_cli -f src/amr_nav/maps/warehouse
 # 5. navigation on the saved map, then send the robot to a station
 ros2 launch amr_nav navigation.launch.py
 ros2 run amr_nav go_to.py loading        # stations: home, charging, loading, dropoff
+# 6. or run a whole mission with the C++ node
+ros2 run amr_nav mission_executor --ros-args -p use_sim_time:=true
+ros2 topic pub --once /mission std_msgs/msg/String "{data: 'loading dropoff home'}"
+ros2 topic echo /mission_status        # an empty mission cancels, a new one replaces
+# tests
+colcon test --packages-select amr_nav && colcon test-result --verbose
 ```
 
 Add `gui:=false rviz:=false` to any launch file to run headless.

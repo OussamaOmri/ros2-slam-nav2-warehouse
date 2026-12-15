@@ -98,3 +98,17 @@
 - Problems met: Gazebo GUI crashes with Nav2 + RViz under WSL2 (`dxgkio_create_sync_object: Ioctl failed: -75`),
   so the video shows RViz only; full stack + recording reaches load 12–14 on 12 threads and RTF 0.25–1.0;
   x11grab dropped frames unevenly, so click times were found from the pressed toolbar button in the video.
+
+## Sprint 7: C++ mission node
+- New: `mission_executor` (C++, rclcpp + rclcpp_action). It takes a station list on `/mission`
+  (`"loading dropoff home"`), sends one Nav2 `NavigateToPose` goal per station, retries a failed goal once,
+  then skips it, and reports on `/mission_status`. An empty mission cancels; a new mission replaces the running one.
+  Station table read from the same `config/stations.yaml` (yaml-cpp), so the Python tools are unchanged.
+- Unit test `test/test_stations.cpp` (gtest): station file load, mission parsing, unknown station rejected. 3/3 pass.
+- Sim test (headless, `use_sim_time:=true`): typo `kitchen` rejected; mission loading → dropoff → charging → home
+  **4/4 reached** (41.0, 27.7, 52.1, 15.6 s sim time), back home 16 cm from the true spawn point; cancel mid-way
+  works; replace mid-way (twice, with a typo sent during the run) ends at home 2 cm off.
+- Bug fixed: replacing a mission first cancelled the old goal. Nav2 already pre-empts the old goal when the new
+  one arrives, so the late cancel hit the new goal (it failed after 0.1 s). Now only an empty mission cancels.
+- Problems met: a node left running from the first test answered `/mission` too, so two nodes fought over
+  Nav2; the test script now kills it. Build with 1 worker: free memory stayed above 3.7 GB, load 3–8 on 12 threads.
