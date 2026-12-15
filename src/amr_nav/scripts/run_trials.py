@@ -2,11 +2,15 @@
 """Run N navigation goals cycling through stations; log success, time and chassis collisions.
 
 ros2 run amr_nav run_trials.py <n_goals> <out.csv> [station ...]
+In Gazebo it also records the final position and yaw error against ground truth (gz model pose).
 A collision = any contact reported on the chassis contact sensor (/chassis_contacts) during a goal.
 """
 import csv
 import importlib.util
+import math
 import os
+import re
+import subprocess
 import sys
 
 import rclpy
@@ -19,6 +23,21 @@ _spec = importlib.util.spec_from_file_location(
     'go_to', os.path.join(get_package_prefix('amr_nav'), 'lib', 'amr_nav', 'go_to.py'))
 go_to = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(go_to)
+
+# shortcut: map frame = Gazebo world shifted by the spawn point (-8, 0); change if the spawn moves.
+SPAWN_X = -8.0
+
+
+def truth_error(station):
+    """Distance (m) and yaw error (deg) between the station and the robot's true pose in Gazebo."""
+    out = subprocess.run(['gz', 'model', '-m', 'amr', '-p'], capture_output=True, text=True).stdout
+    groups = re.findall(r'\[([-\d.e ]+)\]', out)
+    if len(groups) < 2:
+        return None, None  # not running in Gazebo
+    x, y, _ = map(float, groups[-2].split())
+    yaw = float(groups[-1].split()[2])
+    dyaw = math.atan2(math.sin(yaw - station['yaw']), math.cos(yaw - station['yaw']))
+    return round(math.hypot(x - SPAWN_X - station['x'], y - station['y']), 3), round(math.degrees(abs(dyaw)), 1)
 
 
 def main():
@@ -40,8 +59,10 @@ def main():
         trial[0] = k + 1
         hits.clear()
         ok, secs = go_to.go(nav, name, stations)
+        err_m, err_deg = truth_error(stations[name])
         rows.append({'trial': k + 1, 'goal': name, 'reached': ok,
-                     'time_s': round(secs, 1), 'collision': bool(hits)})
+                     'time_s': round(secs, 1), 'collision': bool(hits),
+                     'true_err_m': err_m, 'true_yaw_err_deg': err_deg})
         print(rows[-1], flush=True)
     with open(out, 'w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=rows[0].keys())

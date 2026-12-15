@@ -1,0 +1,11 @@
+trial,goal,reached,time_s,collision,true_err_m,true_yaw_err_deg
+1,dropoff,True,29.3,False,0.132,11.9
+2,charging,True,54.9,False,0.198,13.1
+3,home,True,17.7,False,0.058,12.6
+4,loading,True,42.5,False,0.178,11.3
+5,dropoff,True,29.1,False,0.148,12.9
+6,charging,True,54.6,False,0.182,10.2
+7,home,True,16.9,False,0.012,11.9
+8,loading,True,41.5,False,0.199,14.1
+9,dropoff,True,28.6,False,0.147,11.0
+10,charging,True,54.3,False,0.186,13.8

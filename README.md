@@ -15,6 +15,8 @@ Stack: Ubuntu 24.04 (WSL2) · ROS 2 Jazzy · Gazebo Harmonic (gz-sim 8) · slam_
 | Map accuracy vs Gazebo ground truth | object centres: mean error 9.9 cm, max 26.8 cm |
 | Navigation, 10 goals to named stations | **10/10 reached, 0 collisions**, mean 36 s per goal |
 | 3 obstacles added after mapping, 10 goals | **10/10 reached, 0 collisions**, 5 direct encounters |
+| Stop accuracy vs Gazebo ground truth, 10 goals | position error mean 14.4 cm, max 19.9 cm; heading 12.3° mean (Nav2 default tolerance 14.3°) |
+| Goals set by clicking in RViz (Nav2 Goal tool) | 4/4 reached, recorded in the demo video |
 
 Collisions are counted by a contact sensor on the chassis, not by eye. Details and every fix along the way are in
 [docs/SPRINT_LOG.md](docs/SPRINT_LOG.md).
@@ -24,6 +26,8 @@ Collisions are counted by a contact sensor on the chassis, not by eye. Details a
 | ![map](docs/sprint2_map.png) | ![paths](docs/sprint4_paths.png) |
 
 Mapping: ![mapping](docs/sprint2_mapping.gif)  Avoidance (trial 1): ![avoidance](docs/sprint4_avoidance.gif)
+
+Demo video (83 s, RViz, 4 goals clicked by hand, driving parts sped up): [docs/demo_rviz_nav2.mp4](docs/demo_rviz_nav2.mp4)
 
 ## Architecture
 
@@ -49,7 +53,7 @@ TF tree: `map → odom → base_footprint → base_link → {lidar_link, imu_lin
 |---|---|
 | `amr_description` | `urdf/amr.urdf.xacro`: 600×400×200 mm box chassis, 2 drive wheels (r = 80 mm, track 460 mm), 2 casters, 360-ray LiDAR (12 m, 10 Hz), IMU, chassis contact sensor. RViz config. |
 | `amr_sim` | `worlds/warehouse.sdf` (20×14 m, 4 shelf rows with 2 m aisles, 2 pillars, 3 station zones), bridge config, `sim.launch.py`. |
-| `amr_nav` | slam_toolbox and Nav2 parameters, saved map, `stations.yaml`, `mapping.launch.py`, `navigation.launch.py`, scripts `drive_route.py`, `go_to.py`, `run_trials.py`. |
+| `amr_nav` | slam_toolbox and Nav2 parameters, saved map, `stations.yaml`, `mapping.launch.py`, `navigation.launch.py`, scripts `drive_route.py`, `go_to.py`, `run_trials.py` (logs ground-truth error), `rviz/nav.rviz`. |
 | `tools/` | `record_map_gif.py` (map GIF), `map_check.py` (map vs world accuracy), `plot_paths.py` (trial paths on the map). |
 
 ## How to run
@@ -79,9 +83,10 @@ Gazebo renders on the GPU instead of the CPU.
 
 - Simulation only: no real hardware, sensor noise is Gazebo's Gaussian model only.
 - Odometry drifts 1–15° in yaw on straight runs (wheel slip in the physics engine); SLAM and AMCL correct it.
-- "Reached" means Nav2's goal checker (0.25 m by AMCL); final error against ground truth was not measured.
+- "Reached" means Nav2's goal checker (0.25 m by AMCL); against ground truth the robot stops 14 cm off on average and up to 14° off in heading (default tolerances, not tuned).
 - Obstacles are static boxes; no moving people, one robot, one map.
-- Goals were sent from the CLI and scripts; sending goals by clicking in RViz was not tested.
+- Under WSL2 the Gazebo 3D window crashes when it runs together with Nav2 and RViz (GPU sync error), so the demo shows RViz only.
+- Nav2 + Gazebo + RViz load a 12-thread laptop fully; the simulation then runs below real time (RTF 0.25–1.0).
 
 ## License
 

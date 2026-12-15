@@ -80,3 +80,21 @@
   `navigation.launch.py` → 7/7 key topics up → `go_to.py dropoff` reached in 40.4 s.
 - Not done (needs you): review the repo, create the private GitHub repo and push, add GitHub topics,
   record a screen video of the demo, then decide when it goes public.
+
+## Sprint 6: open limits closed (ground truth, RViz goals, demo video)
+- New: `run_trials.py` reads the robot's true pose from Gazebo (`gz model -m amr -p`) after each goal and logs
+  the position and heading error. 10 goals (drop-off, charging, home, loading; one box in the north aisle):
+  **10/10 reached, 0 collisions; position error mean 14.4 cm, max 19.9 cm; heading 12.3° mean, 14.1° max.**
+  The heading error sits just under Nav2's default yaw tolerance (0.25 rad = 14.3°): the robot stops as soon as
+  the goal checker accepts. Output: `docs/trials_truth.csv`.
+- Bug fixed: `navigation.launch.py rviz:=true` never opened RViz. The sim include passed `rviz: false`, and that
+  launch argument overwrote the outer one. Fix: the include sits in a scoped `GroupAction`.
+- New `rviz/nav.rviz`: Nav2's default view with the robot model on, the whole map centred, side panels removed.
+- RViz goal test: `/goal_pose` published like the RViz tool, then 4 goals set with real mouse clicks on the
+  "Nav2 Goal" tool (xdotool). All reached; true error 25, 13, 14 and 6 cm.
+- Demo video `docs/demo_rviz_nav2.mp4` (83 s): screen recorded with ffmpeg x11grab, clicks at real speed,
+  driving sped up ×2–×7 and labelled. The route was changed so the robot never meets the box (first take: the
+  robot hesitated at it in the narrow aisle).
+- Problems met: Gazebo GUI crashes with Nav2 + RViz under WSL2 (`dxgkio_create_sync_object: Ioctl failed: -75`),
+  so the video shows RViz only; full stack + recording reaches load 12–14 on 12 threads and RTF 0.25–1.0;
+  x11grab dropped frames unevenly, so click times were found from the pressed toolbar button in the video.
