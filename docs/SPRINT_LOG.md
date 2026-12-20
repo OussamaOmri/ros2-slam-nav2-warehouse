@@ -112,3 +112,16 @@
   one arrives, so the late cancel hit the new goal (it failed after 0.1 s). Now only an empty mission cancels.
 - Problems met: a node left running from the first test answered `/mission` too, so two nodes fought over
   Nav2; the test script now kills it. Build with 1 worker: free memory stayed above 3.7 GB, load 3–8 on 12 threads.
+
+## Sprint 8: fairer map accuracy check
+- Question: is the 9.9 cm mean / 26.8 cm max object-centre error (sprint 2) a SLAM problem or a measuring problem?
+- Found: `map_check.py` took each object's centre as the mean of its occupied cells. The LiDAR hits some faces
+  and ends more densely than others, so the mean drifts toward them (shelf 4: 26.8 cm along its length).
+- New in `tools/map_check.py`, same saved map, no re-mapping:
+  - object centre = bounding-box centre: **mean 5.4 cm, max 6.6 cm** (was 9.9 / 26.8);
+  - surface error = how far each occupied cell lies outside the true walls, shelves and pillars:
+    **mean 1.7 cm, median 0.7 cm, 95 % ≤ 5.8 cm, max 10.8 cm; 100 % of 5478 cells within 2 cells (10 cm)**;
+  - best rigid fit of the whole map: shift 0.8 cm in x, 5.7 cm in y, 0.00° rotation. The remaining error is one
+    uniform offset of about one 5 cm cell, not distortion; it is the grid resolution.
+- Not done: re-mapping at 2.5 cm. It could halve the grid error but would invalidate every navigation trial run
+  on the current map, for no change in navigation (2 m aisles, 0.42 m robot).

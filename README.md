@@ -12,7 +12,7 @@ Stack: Ubuntu 24.04 (WSL2) · ROS 2 Jazzy · Gazebo Harmonic (gz-sim 8) · slam_
 | Test | Result |
 |---|---|
 | Mapping drive (12 waypoints, every aisle) | done in 282 s, closed map 20.2 × 14.2 m at 5 cm |
-| Map accuracy vs Gazebo ground truth | object centres: mean error 9.9 cm, max 26.8 cm |
+| Map accuracy vs Gazebo ground truth | mapped walls/shelves: mean 1.7 cm from the true surface, 100 % of cells within 10 cm (2 cells); object centres mean 5.4 cm, max 6.6 cm (about one 5 cm map cell) |
 | Navigation, 10 goals to named stations | **10/10 reached, 0 collisions**, mean 36 s per goal |
 | 3 obstacles added after mapping, 10 goals | **10/10 reached, 0 collisions**, 5 direct encounters |
 | Stop accuracy vs Gazebo ground truth, 10 goals | position error mean 14.4 cm, max 19.9 cm; heading 12.3° mean (Nav2 default tolerance 14.3°) |
@@ -56,7 +56,7 @@ TF tree: `map → odom → base_footprint → base_link → {lidar_link, imu_lin
 | `amr_description` | `urdf/amr.urdf.xacro`: 600×400×200 mm box chassis, 2 drive wheels (r = 80 mm, track 460 mm), 2 casters, 360-ray LiDAR (12 m, 10 Hz), IMU, chassis contact sensor. RViz config. |
 | `amr_sim` | `worlds/warehouse.sdf` (20×14 m, 4 shelf rows with 2 m aisles, 2 pillars, 3 station zones), bridge config, `sim.launch.py`. |
 | `amr_nav` | slam_toolbox and Nav2 parameters, saved map, `stations.yaml`, `mapping.launch.py`, `navigation.launch.py`, scripts `drive_route.py`, `go_to.py`, `run_trials.py` (logs ground-truth error), `rviz/nav.rviz`, C++ node `mission_executor` (station list → Nav2 goals, retry once, cancel/replace) with a gtest. |
-| `tools/` | `record_map_gif.py` (map GIF), `map_check.py` (map vs world accuracy), `plot_paths.py` (trial paths on the map). |
+| `tools/` | `record_map_gif.py` (map GIF), `map_check.py` (map vs world accuracy: surface distance and object centres), `plot_paths.py` (trial paths on the map). |
 
 ## How to run
 
